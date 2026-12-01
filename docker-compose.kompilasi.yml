@@ -1,0 +1,50 @@
+# Compose file khusus untuk menjalankan inventory-management-system di Kompilasi Infra Hub.
+# Mengakses shared PostgreSQL via db_net dan terekspos via Traefik di proxy_net.
+# Jalankan: docker compose -f docker-compose.kompilasi.yml up -d
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: ims_kompilasi_server
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      DB_HOST: kompilasi_postgres
+      DB_PORT: 5432
+      DATABASE_URL: ${KOMPILASI_DATABASE_URL:-postgresql://ims_user:ims_kompilasi_pass@kompilasi_postgres:5432/ims_db?schema=public}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-ims_super_secret_access_key_change_in_production_2026}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-ims_super_secret_refresh_key_change_in_production_2026}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-*}
+    networks:
+      - default
+      - db_net
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: ims_kompilasi_client
+    restart: unless-stopped
+    depends_on:
+      - server
+    networks:
+      - default
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy_net"
+      - "traefik.http.routers.ims.rule=Host(`${SUBDOMAIN:-ims}.${BASE_DOMAIN:-localhost}`)"
+      - "traefik.http.routers.ims.entrypoints=web"
+      - "traefik.http.services.ims.loadbalancer.server.port=80"
+
+networks:
+  proxy_net:
+    external: true
+  db_net:
+    external: true
+

@@ -1,0 +1,15 @@
+**/.git
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/coverage
+**/.system_generated
+**/.gemini
+**/.vscode
+**/.idea
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
