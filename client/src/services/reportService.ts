@@ -1,4 +1,4 @@
-import { api } from "./api.js";
+import { api, API_BASE_URL } from "./api.js";
 import { ApiResponse, PaginationMeta } from "../types/index.js";
 
 export const reportService = {
@@ -36,7 +36,7 @@ export const reportService = {
 
   getExportUrl(type: "stock" | "transactions", format: "csv" | "pdf", params?: Record<string, any>): string {
     const query = new URLSearchParams({ ...params, format }).toString();
-    return `http://localhost:5000/api/v1/reports/${type}/export?${query}`;
+    return `${API_BASE_URL}/reports/${type}/export?${query}`;
   }
 };
 

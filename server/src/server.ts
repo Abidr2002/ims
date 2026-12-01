@@ -3,11 +3,11 @@ import { env } from "./config/env.js";
 
 const PORT = parseInt(env.PORT, 10) || 5000;
 
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`===============================================`);
   console.log(` IMS Backend Server running on port ${PORT}`);
   console.log(` Environment: ${env.NODE_ENV}`);
-  console.log(` Health check: http://localhost:${PORT}/api/v1/health`);
+  console.log(` Health check: http://0.0.0.0:${PORT}/api/v1/health`);
   console.log(`===============================================`);
 });
 

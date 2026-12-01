@@ -18,6 +18,9 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app: Application = express();
 
+// Trust reverse proxy (Traefik + Nginx) for X-Forwarded-* headers and rate limiting
+app.set("trust proxy", 1);
+
 // Security HTTP headers
 app.use(helmet());
 
